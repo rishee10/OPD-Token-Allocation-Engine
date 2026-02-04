@@ -9,6 +9,57 @@ This project implements an **OPD token allocation system** that enforces **per-s
 - **Token**: a patient request, which can be **allocated** into a slot or **waitlisted**.
 - **TokenEvent**: an audit trail for allocation changes and reasons (cancel/no-show/preempt/rebalance).
 
+## Run and Installation Setup
+
+```
+git clone https://github.com/rishee10/OPD-Token-Allocation-Engine.git
+```
+
+* Move into the project:
+
+  ```
+  cd OPD-Token-Allocation-Engine
+  ```
+
+  ```
+  cd opd_system
+  ```
+
+* Create Virtual Enviroment and Download all requirements
+
+  ```
+  python -m venv venv
+  ```
+
+  ```
+  venv/Scripts/activate
+  ```
+
+  ```
+  pip install -r requirements.txt
+  ```
+
+* Migrate/Migrations and Run
+
+  ```
+  python manage.py makemigrations
+  ```
+  
+  ```
+  python manage.py migrate
+  ```
+
+  ```
+  python manage.py runserver
+  ```
+
+* Create Super User
+
+  ```
+  python manage.py createsuperuser
+  ```
+
+
 Elasticity is modeled by `Slot.delay_minutes`, which reduces `effective_capacity(slot)`:
 
 - `effective_capacity = floor(capacity * (remaining_minutes / duration_minutes))`
