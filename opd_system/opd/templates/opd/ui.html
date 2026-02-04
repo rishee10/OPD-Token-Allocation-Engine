@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OPD Token Allocation - Demo UI</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: #111b2e;
+        --muted: #94a3b8;
+        --text: #e5e7eb;
+        --accent: #60a5fa;
+        --danger: #f87171;
+        --ok: #34d399;
+        --border: rgba(148, 163, 184, 0.25);
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+        background: radial-gradient(1200px 800px at 20% 10%, #14213d, var(--bg));
+        color: var(--text);
+      }
+      header {
+        padding: 20px 18px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(17, 27, 46, 0.75);
+        backdrop-filter: blur(8px);
+        position: sticky;
+        top: 0;
+      }
+      header h1 {
+        font-size: 18px;
+        margin: 0 0 6px;
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 14px;
+        padding: 14px;
+      }
+      @media (max-width: 980px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: rgba(17, 27, 46, 0.85);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      }
+      .card h2 {
+        font-size: 14px;
+        margin: 0 0 10px;
+        color: #dbeafe;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 10px 0 6px;
+      }
+      input,
+      select,
+      button,
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(2, 6, 23, 0.55);
+        color: var(--text);
+        padding: 10px 10px;
+        outline: none;
+      }
+      textarea {
+        min-height: 120px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 12px;
+      }
+      button {
+        cursor: pointer;
+        background: linear-gradient(180deg, rgba(96, 165, 250, 0.25), rgba(96, 165, 250, 0.1));
+        border-color: rgba(96, 165, 250, 0.45);
+        font-weight: 600;
+        margin-top: 10px;
+      }
+      button.secondary {
+        background: rgba(148, 163, 184, 0.08);
+        border-color: rgba(148, 163, 184, 0.25);
+      }
+      .pill {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      .pill.ok {
+        border-color: rgba(52, 211, 153, 0.35);
+        color: var(--ok);
+      }
+      .pill.bad {
+        border-color: rgba(248, 113, 113, 0.35);
+        color: var(--danger);
+      }
+      .help {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.4;
+        margin-top: 8px;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .actions button {
+        width: auto;
+        flex: 1 1 auto;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>OPD Token Allocation Engine — Demo UI</h1>
+      <p>
+        Use this page to create doctors/slots, request tokens, insert emergencies, cancel/no-show, and view a slot roster.
+        <span class="pill" id="apiStatus">API: unknown</span>
+      </p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>1) Doctors</h2>
+
+        <div class="row">
+          <div>
+            <label>Existing doctors</label>
+            <select id="doctorSelect"></select>
+          </div>
+          <div>
+            <label>Refresh</label>
+            <button class="secondary" id="refreshBtn">Refresh lists</button>
+          </div>
+        </div>
+
+        <label>Create doctor</label>
+        <div class="row">
+          <input id="doctorName" placeholder="Doctor name" />
+          <input id="doctorDept" placeholder="Department (optional)" />
+        </div>
+        <button id="createDoctorBtn">Create doctor</button>
+
+        <div class="help">
+          Tip: Create 3 doctors, then create 3–5 slots per doctor (hourly).
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Output</h2>
+        <textarea id="output" readonly></textarea>
+      </section>
+
+      <section class="card">
+        <h2>2) Slots</h2>
+
+        <label>Slot date (YYYY-MM-DD)</label>
+        <input id="slotDate" placeholder="2026-02-04" />
+
+        <div class="row">
+          <div>
+            <label>Start time (HH:MM)</label>
+            <input id="slotStart" placeholder="09:00" />
+          </div>
+          <div>
+            <label>End time (HH:MM)</label>
+            <input id="slotEnd" placeholder="10:00" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Capacity</label>
+            <input id="slotCap" type="number" value="10" />
+          </div>
+          <div>
+            <label>Delay minutes</label>
+            <input id="slotDelay" type="number" value="0" />
+          </div>
+        </div>
+
+        <button id="createSlotBtn">Create slot</button>
+
+        <label>Existing slots (filter by doctor/date)</label>
+        <select id="slotSelect"></select>
+      </section>
+
+      <section class="card">
+        <h2>3) Tokens</h2>
+
+        <div class="row">
+          <div>
+            <label>Source</label>
+            <select id="tokenSource">
+              <option value="online">online</option>
+              <option value="walk_in">walk_in</option>
+              <option value="paid_priority">paid_priority</option>
+              <option value="follow_up">follow_up</option>
+            </select>
+          </div>
+          <div>
+            <label>Patient ref</label>
+            <input id="patientRef" placeholder="P-001" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Optional date for earliest allocation</label>
+            <input id="tokenDate" placeholder="2026-02-04" />
+          </div>
+          <div>
+            <label>Optional desired slot</label>
+            <select id="desiredSlotSelect">
+              <option value="">(none)</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="requestTokenBtn">Request token</button>
+
+        <div class="row">
+          <div>
+            <label>Token ID (for cancel/no-show)</label>
+            <input id="tokenId" placeholder="e.g. 12" />
+          </div>
+          <div class="actions">
+            <button class="secondary" id="cancelBtn">Cancel</button>
+            <button class="secondary" id="noShowBtn">No-show</button>
+          </div>
+        </div>
+
+        <label>Emergency (requires selected slot)</label>
+        <div class="row">
+          <input id="emergencyRef" placeholder="EMR-1" />
+          <button id="emergencyBtn">Add emergency</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4) Roster</h2>
+        <div class="actions">
+          <button id="rosterBtn">Load selected slot roster</button>
+        </div>
+        <div class="help">
+          The roster shows tokens allocated/waitlisted for a slot ordered by priority and time.
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/opd/ui.js"></script>
+  </body>
+</html>
+
+
